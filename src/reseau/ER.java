@@ -34,4 +34,41 @@ public class ER {
             else if (ligne.startsWith("N_DISCONNECT.req")) traiterDemandeLiberation(ligne);
         }
     }
+
+    private void traiterDemandeConnexion(String ligne) throws IOException{
+        String[] parts = ligne.split(",");
+        int identifiant = Integer.parseInt(parts[1]);
+        int adresseSrc = Integer.parseInt(parts[2]);
+        int adresseDest = Integer.parseInt(parts[3]);
+
+        if ( adresseSrc % 19 == 0  ){
+            liaisonEcr.write(identifiant + " : Aucune reponse (adresse source est multiple de 19 \n");
+            liaisonLect.flush();
+            return;
+        }
+
+        if ( adresseSrc % 13 == 0  ){
+            Connexion c = new Connexion(identifiant, adresseSrc, adresseDest, Etat.REFUSEE);
+            connexions.put(identifiant, c);
+            Paquet refus = new Paquet(identifiant, Type.REFUS, adresseSrc, adresseDest);
+            liaisonEcr.write(refus.toString() + "\n");
+            liaisonLect.flush();
+            versET.write("N_DISCONNECT.ind," + identifiant + "\n");
+            versET.flush();
+            liaisonLect.write(identifiant + " : REFUS\n");
+            liaisonLect.flush();
+            return;
+        }
+
+        int numeroConnexion = numeroConnexionActuel++;
+        Connexion c = new Connexion(identifiant, adresseSrc, adresseDest, Etat.ETABLIE);
+        connexions.put(identifiant, c);
+        Paquet comm = new Paquet(numeroConnexion, Type.COMM, adresseSrc, adresseDest);
+        liaisonEcr.write(comm.toString() + "\n");
+        liaisonEcr.flush();
+        versET.write("N_CONNECT.conf," + identifiant + "\n");
+        versET.flush();
+        liaisonLect.write(identifiant + " : COMM\n");
+        liaisonLect.flush();
+    }
 }
