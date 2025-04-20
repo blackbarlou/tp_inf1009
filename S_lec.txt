@@ -1,0 +1,3 @@
+N_CONNECT.req,-1,-1
+N_DATA.req,0,Ceci est un message test.
+N_DISCONNECT.req,0

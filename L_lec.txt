@@ -1,0 +1,2 @@
+0 : COMM
+0: ACK (numero de sequence ps = 5)

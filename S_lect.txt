@@ -1,0 +1,3 @@
+N_CONNECT.req,-1,-1
+N_DATA.req,0,Bonjour, voici un message de test très long qui dépassera largement les 128 octets pour vérifier le découpage en paquets et la gestion des acquittements simulés dans le fichier L_lec.txt.
+N_DISCONNECT.req,0
