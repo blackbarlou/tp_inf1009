@@ -19,62 +19,82 @@ public class ET {
     }
 
     public void traitement() throws IOException {
-        traiterDemandesSuperieurs();
-        traiterReponsesER();
+        lireDemande();
+        lireReponse();
     }
 
-    private void traiterDemandesSuperieurs() throws IOException {
+    /**cette methode lit le fichier S_lect.txt envoie les demandes a la primitive ER pour
+     * traitement et recoit les resultat
+     */
+    private void lireDemande() throws IOException {
         String ligne;
         while ((ligne = sLect.readLine()) != null) {
             if (ligne.startsWith("N_CONNECT.req")) {
-                traiterDemandeConnexion(ligne);
+                envoyerDemandeConnexion(ligne);
             } else if (ligne.startsWith("N_DATA.req")) {
-                traiterDemandeDonnees(ligne);
+                envoyerDemandeDonnees(ligne);
             } else if (ligne.startsWith("N_DISCONNECT.req")) {
-                traiterDemandeLiberation(ligne);
+                envoyerDemandeLiberation(ligne);
             }
         }
     }
 
-    private void traiterDemandeConnexion(String ligne) throws IOException {
-        String[] parties = ligne.split(",");
-        int adresseSource = Integer.parseInt(parties[1]);
-        int adresseDest = Integer.parseInt(parties[2]);
-        int identifiant = compteurIdConnexion++;
 
-        Connexion c = new Connexion(identifiant, adresseSource, adresseDest, Etat.EN_ATTENTE );
-        connexions.put(identifiant, c);
+    private void envoyerDemandeConnexion(String ligne) throws IOException {
+        String[] parts = ligne.split(",");
+        Connexion c = new Connexion(compteurIdConnexion, Etat.EN_ATTENTE);
+        connexions.put(compteurIdConnexion, c);
+        versER.write("N_CONNECT.req," + compteurIdConnexion + "," + c.adresseSource + "," + c.adresseDestination + "\n");
+        versER.flush();
+        compteurIdConnexion++;
+    }
 
-        versER.write("N_CONNECT.req," + identifiant + "," + adresseSource + "," + adresseDest + "\n");
+
+    private void envoyerDemandeDonnees(String ligne) throws IOException {
+        String[] parts = ligne.split(",", 3);
+        int id = Integer.parseInt(parts[1]);
+        String message = parts[2];
+        versER.write("N_DATA.req," + id + "," + message + "\n");
         versER.flush();
     }
 
-    private void traiterDemandeDonnees(String ligne) throws IOException {
-        String[] parties = ligne.split(",",3);
-        int id = Integer.parseInt(parties[1]);
-        String data = parties[2];    //on decompose le message ligne par ligne
+    private void envoyerDemandeLiberation(String ligne) throws IOException {
+        String[] parts = ligne.split(",");
+        int id = Integer.parseInt(parts[1]);
+        versER.write("N_DISCONNECT.req," + id + "\n");
+        versER.flush();
+        connexions.remove(id);
+        sEcr.write("Connexion " + id + " libérée.\n");
+        sEcr.flush();
+    }
 
-        //recherche de la connexion associee dans la table de hashage
+    private void lireReponse() throws IOException {
+        String ligne;
+        while ((ligne = deER.readLine()) != null) {
+            if (ligne.startsWith("N_CONNECT.conf")) traiterConfirmationConnexion(ligne);
+            else if (ligne.startsWith("N_DISCONNECT.ind")) traiterIndicationDeconnexion(ligne);
+        }
+    }
+
+    //cas d'une connexion acceptee
+    private void traiterConfirmationConnexion(String ligne) throws IOException {
+        int id = Integer.parseInt(ligne.split(",")[1]);
         Connexion c = connexions.get(id);
-        //on s'assure que la connexion a ete trouve et elle est bien etablie
-        if (c != null && c.etat == Etat.ETABLIE) {
-            byte [] messageBytes = data.getBytes(); //conversion de message texte en octets
-            int ps = 0;     //initialisation du numero de sequence il commence a 0 et est incremente modulo 8
+        if (c != null) {
+            c.etat = Etat.ETABLIE;
+            sEcr.write("Connexion " + id + " établie.\n");
+            sEcr.flush();
+        }
+    }
 
-            for (int i = 0; i < messageBytes.length; i += Paquet.TAILLE_MAX_DONNEES) {
-                int length = Math.min(Paquet.TAILLE_MAX_DONNEES, messageBytes.length - i);
-                byte[] chunk = new byte[length];
-                System.arraycopy(messageBytes, i, chunk, 0, length); //on copie le morceau de donnee de 128 (ou moins pour le dernier) et on le copie dans un morceau tableau chunk
-                //definition du bit de segmentation M si ce n'est pas le dernier paquet alors true sinon false
-                boolean M = (i + length < messageBytes.length);
-
-                Paquet p = new Paquet(c.numeroConnexion, Type.DATA,
-                        c.adresseSource, c.adresseDestination, chunk, ps, 0, M);
-
-                versER.write(p.toString() + "\n");
-                versER.flush();
-                ps = (ps + 1) % 8;
-            }
+    //cas d'une connexion refusee
+    private void traiterIndicationDeconnexion(String ligne) throws IOException {
+        int id = Integer.parseInt(ligne.split(",")[1]);
+        Connexion c = connexions.get(id);
+        if (c != null) {
+            c.etat = Etat.REFUSEE;
+            sEcr.write("Connexion " + id + " refusée.\n");
+            sEcr.flush();
         }
     }
 }
