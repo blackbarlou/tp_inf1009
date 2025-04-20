@@ -112,4 +112,14 @@ public class ER {
             }
         }
     }
+    private void traiterDemandeLiberation(String ligne) throws IOException{
+        int id = Integer.parseInt(ligne.split(",")[1]);
+        Connexion c = connexions.get(id);
+        if (c != null){
+            Paquet p = new Paquet(c.numeroConnexion, Type.LIB, c.adresseSource, c.adresseDestination);
+            liaisonEcr.write(p.toString() + "\n");
+            liaisonEcr.flush();
+            connexions.remove(id);
+        }
+    }
 }
