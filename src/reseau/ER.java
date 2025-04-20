@@ -71,4 +71,45 @@ public class ER {
         liaisonLect.write(identifiant + " : COMM\n");
         liaisonLect.flush();
     }
+
+    private void traiterDemandeDonnees(String ligne) throws IOException{
+        String[] parts = ligne.split(",",3);
+        int id = Integer.parseInt(parts[1]);
+        String data = parts[2];
+
+        Connexion c = connexions.get(id);
+        if ( c!= null && c.etat == Etat.ETABLIE ){
+            byte[] messageBytes = data.getBytes();
+            int ps = 0;
+
+            for (int i = 0; i < messageBytes.length; i += Paquet.TAILLE_MAX_DONNEES){
+                int length = Math.min(Paquet.TAILLE_MAX_DONNEES,messageBytes.length - i);
+                byte[] chunk = new byte[length];
+                System.arraycopy(messageBytes, i, chunk, 0, length);
+                boolean M = (i + length < messageBytes.length);
+
+                Paquet p = new Paquet(c.numeroConnexion, Type.DATA, c.adresseSource, c.adresseDestination, chunk, ps, 0, M);
+                liaisonEcr.write(p.toString() + "\n");
+                liaisonEcr.flush();
+
+                int tirage = random.nextInt(8);
+
+                if (c.adresseSource % 15 == 0){
+                    liaisonLect.write(c.numeroConnexion + " Aucun aquittement (adresse source est multiple de 15\n");
+                } else if (p.p_s == tirage){
+                    Paquet nack = new Paquet(c.numeroConnexion, Type.NACK, c.adresseDestination, c.adresseSource);
+                    liaisonEcr.write(nack.toString() + "\n");
+                    liaisonEcr.flush();
+                    liaisonLect.write(c.numeroConnexion + ": NACK (numero de sequence ps = " + tirage + ")\n");
+                } else {
+                    Paquet ack = new Paquet(c.numeroConnexion, Type.ACK, c.adresseDestination, c.adresseSource);
+                    liaisonEcr.write(ack.toString() + "\n");
+                    liaisonEcr.flush();
+                    liaisonLect.write(c.numeroConnexion + ": ACK (numero de sequence ps = " + tirage + ")\n");
+                }
+                liaisonLect.flush();
+                ps = (ps + 1) % 8;
+            }
+        }
+    }
 }
