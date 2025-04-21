@@ -1,4 +1,6 @@
-Paquet{conn=0, type='COMM', src=43, dst=56, ps=-1, pr=-1, M=false, raison=0}
-Paquet{conn=0, type='DATA', src=43, dst=56, ps=0, pr=0, M=false, raison=0}
-Paquet{conn=0, type='ACK', src=56, dst=43, ps=-1, pr=-1, M=false, raison=0}
-Paquet{conn=0, type='LIB', src=43, dst=56, ps=-1, pr=-1, M=false, raison=0}
+Paquet{conn=0, type='COMM', src=167, dst=173, ps=-1, pr=-1, M=false, raison=0}
+Paquet{conn=0, type='DATA', src=167, dst=173, ps=0, pr=0, M=true, raison=0}
+Paquet{conn=0, type='ACK', src=173, dst=167, ps=-1, pr=-1, M=false, raison=0}
+Paquet{conn=0, type='DATA', src=167, dst=173, ps=1, pr=0, M=false, raison=0}
+Paquet{conn=0, type='ACK', src=173, dst=167, ps=-1, pr=-1, M=false, raison=0}
+Paquet{conn=0, type='LIB', src=167, dst=173, ps=-1, pr=-1, M=false, raison=0}
