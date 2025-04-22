@@ -4,6 +4,10 @@ import reseau.*;
 import transport.*;
 import java.io.*;
 
+
+/**
+ * Classe Main qui represente la classe d'entree de notre projet c'est a partir d'ici qu'on va tester noter code
+ */
 public class Main {
     public static void main(String[] args) throws IOException {
 
