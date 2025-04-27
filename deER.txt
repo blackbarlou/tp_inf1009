@@ -1,1 +1,2 @@
-N_CONNECT.conf,0
+N_DISCONNECT.ind,0
+N_CONNECT.conf,1

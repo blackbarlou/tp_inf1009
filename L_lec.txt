@@ -1,3 +1,2 @@
-0 : COMM
-0 Aucun aquittement (adresse source est multiple de 15
-0 Aucun aquittement (adresse source est multiple de 15
+0 : REFUS
+1 : COMM

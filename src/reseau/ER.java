@@ -47,7 +47,7 @@ public class ER {
             return;
         }
 
-        if ( adresseSrc % 13 == 0  ){
+        if ( adresseSrc % 13 == 0 || adresseSrc % 27 == 0 ){
             Connexion c = new Connexion(identifiant, adresseSrc, adresseDest, Etat.REFUSEE);
             connexions.put(identifiant, c);
             Paquet refus = new Paquet(identifiant, Type.REFUS, adresseSrc, adresseDest);
