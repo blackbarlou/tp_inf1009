@@ -1,2 +1,4 @@
 Connexion 0 libérée.
 Connexion 0 libérée.
+Connexion 1 établie.
+Connexion 2 établie.

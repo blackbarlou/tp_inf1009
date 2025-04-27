@@ -24,7 +24,7 @@ public class Paquet {
         p_s = -1;
         p_r = -1;
         M = false;
-        raison = 0;
+        //raison = 0;
     }
 
     // Constructeur avec données

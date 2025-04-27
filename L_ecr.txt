@@ -1,3 +1,8 @@
-Paquet{conn=0, type='REFUS', src=26, dst=198, ps=-1, pr=-1, M=false, raison=0}
-Paquet{conn=0, type='LIB', src=26, dst=198, ps=-1, pr=-1, M=false, raison=0}
-Paquet{conn=0, type='COMM', src=136, dst=182, ps=-1, pr=-1, M=false, raison=0}
+Paquet{conn=0, type='COMM', src=22, dst=59, ps=-1, pr=-1, M=false, raison=0}
+Paquet{conn=0, type='DATA', src=22, dst=59, ps=0, pr=0, M=true, raison=0}
+Paquet{conn=0, type='ACK', src=59, dst=22, ps=-1, pr=-1, M=false, raison=0}
+Paquet{conn=0, type='DATA', src=22, dst=59, ps=1, pr=0, M=false, raison=0}
+Paquet{conn=0, type='NACK', src=59, dst=22, ps=-1, pr=-1, M=false, raison=0}
+Paquet{conn=0, type='LIB', src=22, dst=59, ps=-1, pr=-1, M=false, raison=0}
+Paquet{conn=1, type='COMM', src=47, dst=26, ps=-1, pr=-1, M=false, raison=0}
+Paquet{conn=2, type='COMM', src=53, dst=204, ps=-1, pr=-1, M=false, raison=0}

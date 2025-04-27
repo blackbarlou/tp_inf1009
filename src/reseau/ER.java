@@ -47,10 +47,11 @@ public class ER {
             return;
         }
 
-        if ( adresseSrc % 13 == 0 || adresseSrc % 27 == 0 ){
+        if ( adresseSrc % 13 == 0 ){
             Connexion c = new Connexion(identifiant, adresseSrc, adresseDest, Etat.REFUSEE);
             connexions.put(identifiant, c);
             Paquet refus = new Paquet(identifiant, Type.REFUS, adresseSrc, adresseDest);
+            refus.raison = 1 ;
             liaisonEcr.write(refus.toString() + "\n");
             liaisonLect.flush();
             versET.write("N_DISCONNECT.ind," + identifiant + "\n");
@@ -59,6 +60,20 @@ public class ER {
             liaisonLect.flush();
             return;
         }
+        if ( adresseSrc % 27 == 0 ){
+            Connexion c = new Connexion(identifiant, adresseSrc, adresseDest, Etat.REFUSEE);
+            connexions.put(identifiant, c);
+            Paquet refus = new Paquet(identifiant, Type.REFUS, adresseSrc, adresseDest);
+            refus.raison = 10 ;
+            liaisonEcr.write(refus.toString() + "\n");
+            liaisonLect.flush();
+            versET.write("N_DISCONNECT.ind," + identifiant + "\n");
+            versET.flush();
+            liaisonLect.write(identifiant + " : REFUS\n");
+            liaisonLect.flush();
+            return;
+        }
+
 
         int numeroConnexion = numeroConnexionActuel++;
         Connexion c = new Connexion(identifiant, adresseSrc, adresseDest, Etat.ETABLIE);
